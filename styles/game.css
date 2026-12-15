@@ -1,0 +1,339 @@
+/* ==========================================================================
+   ASCENSION OF GODS — Dedicated Game Landing Page Styles
+   Harmonizes DYLTEC Deep Void with Olympic Teal (#12242E), Solar Gold (#F2C14E) & Mint (#63E6BE)
+   ========================================================================== */
+
+.aog-hero {
+  position: relative;
+  min-height: clamp(520px, 74vh, 720px);
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border-hairline);
+  overflow: hidden;
+  background: var(--aog-deep);
+}
+
+.aog-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% center;
+  opacity: 0.86;
+}
+
+.aog-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(9, 14, 20, 0.94) 0%,
+    rgba(9, 14, 20, 0.78) 44%,
+    rgba(9, 14, 20, 0.24) 76%,
+    rgba(9, 14, 20, 0.52) 100%
+  ),
+  linear-gradient(180deg, rgba(11, 14, 20, 0.2) 0%, rgba(11, 14, 20, 0.96) 100%);
+}
+
+.aog-hero-content {
+  position: relative;
+  z-index: 2;
+  padding: clamp(56px, 8vw, 96px) 0;
+  max-width: 610px;
+}
+
+.aog-hero-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.aog-hero-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.aog-hero-lead {
+  margin-top: 18px;
+  font-size: 1.05rem;
+  color: #D2DCE6;
+  line-height: 1.68;
+}
+
+.aog-hero-meta {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.aog-hero-actions {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ==================== INTERACTIVE 10-GOD PANTHEON SHOWCASE ==================== */
+
+.pantheon-layout {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.god-roster {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.god-btn {
+  text-align: left;
+  padding: 13px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.god-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.god-btn.active {
+  background: #16222B;
+  border-color: var(--aog-gold);
+}
+
+.god-btn-name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 0.04em;
+}
+
+.god-btn-role {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.god-detail-card {
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #131D24 0%, #0E141C 100%);
+  border: 1px solid var(--border-hairline);
+}
+
+.god-detail-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.god-detail-name {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.god-detail-quote {
+  margin-top: 16px;
+  font-style: italic;
+  color: #E7EEF5;
+  font-size: 0.98rem;
+}
+
+.god-kit-list {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.god-kit-row {
+  padding: 13px 15px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-hairline);
+}
+
+.god-kit-row strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--aog-gold);
+  margin-bottom: 4px;
+}
+
+.god-kit-row span {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.god-stats-bars {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.stat-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+}
+
+.stat-meter-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.stat-meter-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--aog-mint);
+}
+
+/* ==================== FEATURES, GALLERY & BIOMES ==================== */
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.feature-card {
+  padding: 26px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.feature-card h3 {
+  margin-bottom: 10px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.gallery-item {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease;
+}
+
+.gallery-item:first-child {
+  grid-column: span 2;
+}
+
+.gallery-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.gallery-item img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.gallery-cap {
+  padding: 12px 14px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.biomes-table {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.biome-row {
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.biome-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.biome-tier {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--aog-gold);
+  min-width: 34px;
+}
+
+.biome-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.biome-boss {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+@media (max-width: 960px) {
+  .pantheon-layout,
+  .features-grid,
+  .biomes-table {
+    grid-template-columns: 1fr;
+  }
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+  .gallery-item:first-child {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .god-roster {
+    grid-template-columns: 1fr;
+  }
+}

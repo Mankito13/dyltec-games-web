@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Admin — DYLTEC Games Command Center</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/dyltec-emblem-dark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/tokens.css" />
+  <link rel="stylesheet" href="../styles/admin.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main class="admin-wrap">
+    <div class="container">
+      <!-- AUTH GATE -->
+      <section id="admin-auth-view">
+        <div style="text-align:center;max-width:660px;margin:0 auto">
+          <span class="eyebrow eyebrow-cyan" data-i18n="admin.eyebrow">DYLTEC STUDIO COMMAND CENTER</span>
+          <h1 data-i18n="admin.h1">Panel de Administración</h1>
+          <p style="margin-top:12px" data-i18n="admin.lead"></p>
+        </div>
+
+        <div class="admin-auth-box">
+          <div id="admin-config-notice" class="notice"></div>
+
+          <form id="form-admin-login" style="display:flex;flex-direction:column;gap:14px">
+            <div class="field">
+              <label for="admin-email">Admin Email (Supabase Auth)</label>
+              <input id="admin-email" class="input" type="email" required placeholder="admin@dyltecgames.com" autocomplete="username" />
+            </div>
+            <div class="field">
+              <label for="admin-pass">Password</label>
+              <input id="admin-pass" class="input" type="password" required placeholder="••••••••" autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-primary">Iniciar Sesión Admin</button>
+            <div id="admin-login-err" class="notice err hidden"></div>
+          </form>
+
+          <div style="border-top:1px solid var(--border-hairline);padding-top:16px;display:flex;flex-direction:column;gap:10px">
+            <button id="btn-admin-demo" type="button" class="btn btn-ghost">Entrar en Modo Vista Previa Local (Sin Supabase)</button>
+            <p style="font-size:0.76rem;color:var(--text-muted);text-align:center">
+              La seguridad real se valida en PostgreSQL mediante <code>public.admin_users</code> y RLS (nunca se expone la <code>sb_secret</code> en la web).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTHENTICATED STUDIO CONSOLE -->
+      <section id="admin-app-view" class="hidden">
+        <div class="admin-topbar">
+          <div>
+            <span class="eyebrow eyebrow-cyan" style="margin-bottom:6px">DYLTEC STUDIO CMS &amp; LIVEOPS</span>
+            <h2 style="font-size:1.65rem">Command Center</h2>
+          </div>
+          <div class="admin-session-meta">
+            <span id="admin-mode-pill" class="tag"></span>
+            <span id="admin-session-email"></span>
+            <button id="btn-admin-refresh" type="button" class="btn btn-sm btn-ghost">Actualizar</button>
+            <button id="btn-admin-logout" type="button" class="btn btn-sm btn-danger">Salir</button>
+          </div>
+        </div>
+
+        <div id="admin-toast" class="notice hidden" style="margin-bottom:18px" role="status" aria-live="polite"></div>
+
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab active" data-tab="overview">Resumen</button>
+          <button type="button" class="admin-tab" data-tab="posts">Noticias / CMS</button>
+          <button type="button" class="admin-tab" data-tab="games">Juegos</button>
+          <button type="button" class="admin-tab" data-tab="players">Jugadores &amp; Buzón</button>
+          <button type="button" class="admin-tab" data-tab="promos">Códigos Promo</button>
+          <button type="button" class="admin-tab" data-tab="deletions">Eliminaciones</button>
+        </div>
+
+        <div id="admin-tab-content"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script type="module" src="../js/pages/admin.js"></script>
+</body>
+</html>

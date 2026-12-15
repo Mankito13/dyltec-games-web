@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Shop — ASCENSION OF GODS | DYLTEC Games</title>
+  <meta name="description" content="Tienda Web oficial de Ascension of Gods. Recarga Esencia Divina, despierta Dioses o adquiere el Pase Sin Anuncios pagando con Wompi (PSE/Nequi), MercadoPago o Stripe." />
+  <link rel="icon" type="image/png" href="../../assets/brand/playstore-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../styles/tokens.css" />
+  <link rel="stylesheet" href="../../styles/studio.css" />
+  <link rel="stylesheet" href="../../styles/shop.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="shop-hero">
+      <div class="container">
+        <span class="eyebrow eyebrow-gold" data-i18n="shop.eyebrow">TIENDA WEB OFICIAL · ASCENSION OF GODS</span>
+        <h1 data-i18n="shop.h1">Bazar Web del Panteón</h1>
+        <p data-i18n="shop.lead"></p>
+
+        <div class="player-verify-bar">
+          <label for="shop-player-id" style="font-family:var(--font-display);font-weight:700;font-size:0.95rem" data-i18n="shop.step1Label">
+            1. Ingresa tu ID de Jugador
+          </label>
+          <div class="player-verify-row">
+            <input id="shop-player-id" class="input" type="text" placeholder="AOG-7F4K-92Q1" maxlength="14" autocomplete="off" />
+            <button id="btn-verify-player" type="button" class="btn btn-cyan" data-i18n="shop.verifyBtn">Verificar Jugador</button>
+          </div>
+          <p class="verify-hint" data-i18n="shop.step1Hint"></p>
+          <div id="player-verify-status" class="notice hidden verify-status" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head" style="margin-bottom:20px">
+          <div>
+            <h2 data-i18n="shop.step2Label">2. Elige un producto</h2>
+            <p style="font-size:0.84rem" data-i18n="shop.currencyNote"></p>
+          </div>
+        </div>
+
+        <div class="shop-tabs" role="tablist">
+          <button type="button" class="shop-tab active" data-cat="all" data-i18n="shop.tabAll">Todos</button>
+          <button type="button" class="shop-tab" data-cat="featured" data-i18n="shop.tabFeatured">Destacados</button>
+          <button type="button" class="shop-tab" data-cat="essence" data-i18n="shop.tabEssence">Esencia Divina</button>
+          <button type="button" class="shop-tab" data-cat="gods" data-i18n="shop.tabGods">Dioses</button>
+        </div>
+
+        <div id="web-shop-grid" class="shop-grid"></div>
+      </div>
+    </section>
+
+    <section class="section section-border">
+      <div class="container">
+        <h2 data-i18n="shop.howTitle">¿Cómo funciona la entrega al Buzón?</h2>
+        <div class="how-grid">
+          <div class="how-step">
+            <span class="how-step-num">01</span>
+            <p data-i18n="shop.how1"></p>
+          </div>
+          <div class="how-step">
+            <span class="how-step-num">02</span>
+            <p data-i18n="shop.how2"></p>
+          </div>
+          <div class="how-step">
+            <span class="how-step-num">03</span>
+            <p data-i18n="shop.how3"></p>
+          </div>
+          <div class="how-step">
+            <span class="how-step-num">04</span>
+            <p data-i18n="shop.how4"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkout-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="modal-panel" style="width:min(540px, 100%)">
+      <div class="modal-top">
+        <h2 id="checkout-title" data-i18n="shop.checkoutTitle">Confirmar Pedido Web Shop</h2>
+        <button id="btn-checkout-close" type="button" class="btn btn-sm btn-ghost" aria-label="Close">✕</button>
+      </div>
+      <div id="checkout-summary"></div>
+      <div class="checkout-gateways">
+        <button id="btn-pay-wompi" type="button" class="btn btn-gold" data-i18n="shop.payWompi">Pagar con Wompi (PSE / Nequi / Colombia)</button>
+        <button id="btn-pay-mp" type="button" class="btn btn-cyan" data-i18n="shop.payMp">Pagar con MercadoPago (LATAM)</button>
+        <button id="btn-pay-stripe" type="button" class="btn btn-primary" data-i18n="shop.payStripe">Pagar con Tarjeta (Stripe Global)</button>
+      </div>
+      <div id="checkout-notice" class="notice hidden" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+  <script type="module" src="../../js/pages/aogShop.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DYLTEC Games — Independent Game Studio</title>
+  <meta name="description" content="DYLTEC Games es un estudio independiente de videojuegos creador de Ascension of Gods. Acción táctica, 60 FPS en móvil y PC, y progresión justa." />
+  <meta property="og:title" content="DYLTEC Games — Independent Game Studio" />
+  <meta property="og:description" content="Creadores de Ascension of Gods. Juegos de acción estilizados para Android, Web y PC." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="./assets/brand/dyltec-emblem-dark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/studio.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <!-- STUDIO EDITORIAL HERO -->
+    <section class="studio-hero">
+      <div class="container studio-hero-grid">
+        <div>
+          <span class="eyebrow eyebrow-cyan" data-i18n="home.eyebrow">DYLTEC GAMES · ESTUDIO INDEPENDIENTE</span>
+          <h1 data-i18n="home.h1">Mundos intensos. Mecánicas precisas.</h1>
+          <p class="studio-hero-lead" data-i18n="home.lead">
+            Construimos juegos de acción y aventura con estilo artesanal, rendimiento fluido en Android y PC, y progresión justa centrada en el jugador.
+          </p>
+          <div class="studio-hero-actions">
+            <a href="./ascension-of-gods/" class="btn btn-primary" data-i18n="home.ctaGame">Explorar Ascension of Gods</a>
+            <a href="./ascension-of-gods/shop/" class="btn btn-ghost" data-i18n="home.ctaShop">Ir a la Web Shop</a>
+          </div>
+        </div>
+
+        <aside class="studio-monolith" aria-label="DYLTEC Games Identity">
+          <svg class="studio-monolith-svg" viewBox="0 0 240 220" fill="none" role="img" aria-label="DYLTEC Emblem">
+            <defs>
+              <linearGradient id="hero-dt-fill" x1="20" y1="20" x2="220" y2="200" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="55%" stop-color="#E4E9F0" />
+                <stop offset="100%" stop-color="#A0AAB8" />
+              </linearGradient>
+            </defs>
+            <polygon points="22.2,21 113.4,74.6 88.5,89.5 40.5,61" fill="url(#hero-dt-fill)" />
+            <polygon points="41,75.7 65.8,89.5 65.8,151.5 100.7,130.5 106.2,115 126.1,102.8 126.1,130.5 116.1,148.7 41.5,195.7" fill="url(#hero-dt-fill)" />
+            <polygon points="85.2,102.3 217.8,21 199,82.9 181.9,94.5 181.9,159.2 138.2,199 138.2,120.6 133.3,122.7 133.3,109.4 150.4,98.9 150.4,169.7 168.1,155.5 168.1,87.3 188,75.2 195.2,50.3 97.3,109.8 97.3,120.5 85.2,127.7" fill="url(#hero-dt-fill)" />
+            <polyline points="22.2,21 113.4,74.6" stroke="#00E5FF" stroke-width="2.5" opacity="0.72" />
+            <polyline points="41,75.7 41.5,195.7 116.1,148.7" stroke="#00E5FF" stroke-width="1.6" opacity="0.4" />
+            <polyline points="217.8,21 85.2,102.3" stroke="#FF9100" stroke-width="2.5" opacity="0.72" />
+            <polyline points="181.9,94.5 181.9,159.2 138.2,199" stroke="#FF9100" stroke-width="1.6" opacity="0.4" />
+          </svg>
+          <div class="studio-monolith-caption">
+            <div class="studio-monolith-name">DYLTEC</div>
+            <div class="studio-monolith-sub">GAMES</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FLAGSHIP GAME SPOTLIGHT -->
+    <section class="section" aria-labelledby="spotlight-heading">
+      <div class="container">
+        <div class="spotlight-card">
+          <div class="spotlight-media">
+            <img src="./assets/art/aog-key-art.jpg" alt="Ascension of Gods Key Art — Aurelius facing a Solar Titan" />
+          </div>
+          <div class="spotlight-body">
+            <span class="eyebrow eyebrow-gold" data-i18n="home.spotlightEyebrow">TÍTULO PRINCIPAL EN DESARROLLO</span>
+            <div class="spotlight-title-row">
+              <img src="./assets/brand/playstore-512.png" alt="Ascension of Gods App Icon" class="spotlight-app-icon" />
+              <h2 id="spotlight-heading" data-i18n="home.spotlightTitle">ASCENSION OF GODS</h2>
+            </div>
+            <p class="spotlight-desc" data-i18n="home.spotlightDesc"></p>
+
+            <div class="spotlight-metrics">
+              <div class="metric-item">
+                <strong>10</strong>
+                <span data-i18n="home.statGods">Dioses Jugables</span>
+              </div>
+              <div class="metric-item">
+                <strong>84</strong>
+                <span data-i18n="home.statWeapons">Armas en el Códice</span>
+              </div>
+              <div class="metric-item">
+                <strong>10</strong>
+                <span data-i18n="home.statBiomes">Biomas y 13 Jefes</span>
+              </div>
+              <div class="metric-item">
+                <strong>60 FPS</strong>
+                <span data-i18n="home.statFps">Nativo Android &amp; PC</span>
+              </div>
+            </div>
+
+            <div class="spotlight-actions">
+              <a href="./ascension-of-gods/" class="btn btn-gold" data-i18n="home.btnExplore">Ver Página del Juego</a>
+              <a href="./ascension-of-gods/shop/" class="btn btn-ghost" data-i18n="home.btnWebShop">Web Shop (ID Jugador)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDIO GAMES CATALOG (DYNAMIC FROM CMS) -->
+    <section id="juegos" class="section section-border" aria-labelledby="games-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="home.gamesEyebrow">CATÁLOGO DEL ESTUDIO</span>
+            <h2 id="games-heading" data-i18n="home.gamesHeading">Nuestros Juegos</h2>
+            <p data-i18n="home.gamesSub"></p>
+          </div>
+        </div>
+        <div id="studio-games-grid" class="games-grid"></div>
+      </div>
+    </section>
+
+    <!-- LIVE NEWS & DEVLOGS (DYNAMIC FROM SUPABASE CMS) -->
+    <section id="noticias" class="section section-border" aria-labelledby="news-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-amber" data-i18n="home.newsEyebrow">ACTUALIZACIONES EN VIVO</span>
+            <h2 id="news-heading" data-i18n="home.newsHeading">Noticias y Devlogs</h2>
+            <p data-i18n="home.newsSub"></p>
+          </div>
+          <a href="./admin/" class="btn btn-sm btn-ghost" data-i18n="footer.adminPanel">Panel de Estudio</a>
+        </div>
+        <div id="studio-news-grid" class="news-grid"></div>
+      </div>
+    </section>
+
+    <!-- STUDIO DESIGN PILLARS -->
+    <section class="section section-border" aria-labelledby="craft-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="home.craftEyebrow">FILOSOFÍA DE DISEÑO</span>
+            <h2 id="craft-heading" data-i18n="home.craftHeading">Cómo diseñamos cada juego</h2>
+          </div>
+        </div>
+        <div class="craft-grid">
+          <div class="craft-item">
+            <span class="craft-num">01 // PERFORMANCE</span>
+            <h3 data-i18n="home.craft1Title"></h3>
+            <p data-i18n="home.craft1Body"></p>
+          </div>
+          <div class="craft-item">
+            <span class="craft-num">02 // FAIR PLAY</span>
+            <h3 data-i18n="home.craft2Title"></h3>
+            <p data-i18n="home.craft2Body"></p>
+          </div>
+          <div class="craft-item">
+            <span class="craft-num">03 // CLOUD SAVE</span>
+            <h3 data-i18n="home.craft3Title"></h3>
+            <p data-i18n="home.craft3Body"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT & SUPPORT STRIP -->
+    <section id="contacto" class="section section-border">
+      <div class="container">
+        <div class="contact-strip">
+          <div>
+            <span class="eyebrow eyebrow-cyan" data-i18n="home.contactEyebrow">CONTACTO Y PRENSA</span>
+            <h2 data-i18n="home.contactHeading">¿Dudas, soporte o alianzas?</h2>
+            <p data-i18n="home.contactBody"></p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px">
+            <a id="contact-email-link" href="mailto:soporte@dyltecgames.com" class="btn btn-primary">soporte@dyltecgames.com</a>
+            <a href="./ascension-of-gods/privacy/" class="btn btn-ghost" data-i18n="footer.privacy">Política de Privacidad</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ARTICLE READER MODAL -->
+  <div id="article-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="article-modal-title">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <div>
+          <div id="article-modal-meta" class="eyebrow" style="margin-bottom:8px"></div>
+          <h2 id="article-modal-title"></h2>
+        </div>
+        <button id="btn-article-close" type="button" class="btn btn-sm btn-ghost" aria-label="Close">✕</button>
+      </div>
+      <div id="article-modal-body" class="modal-body-text"></div>
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+  <script type="module" src="./js/pages/home.js"></script>
+</body>
+</html>

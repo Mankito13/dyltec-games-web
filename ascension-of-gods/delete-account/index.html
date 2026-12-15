@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delete Account &amp; Data — ASCENSION OF GODS | DYLTEC Games</title>
+  <meta name="description" content="Solicita la eliminación permanente de tu cuenta y datos en la nube de Ascension of Gods (com.dyltecgames.ascensionofgods) administrados por DYLTEC Games." />
+  <link rel="icon" type="image/png" href="../../assets/brand/playstore-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../styles/tokens.css" />
+  <link rel="stylesheet" href="../../styles/legal.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main class="legal-shell">
+    <div class="container">
+      <div class="legal-header">
+        <span class="eyebrow eyebrow-amber" data-i18n="del.eyebrow">CUMPLIMIENTO GOOGLE PLAY · DERECHOS DE DATOS</span>
+        <h1 data-i18n="del.h1">Solicitud de Eliminación de Cuenta y Datos</h1>
+        <p style="margin-top:14px;max-width:740px" data-i18n="del.lead"></p>
+      </div>
+
+      <div class="deletion-grid">
+        <form id="deletion-form" class="legal-card deletion-form">
+          <div class="field">
+            <label for="del-player-id" data-i18n="del.labelPlayerId">ID de Jugador (ej. AOG-7F4K-92Q1)</label>
+            <input id="del-player-id" class="input" type="text" required placeholder="AOG-7F4K-92Q1" style="font-family:var(--font-mono);text-transform:uppercase" />
+          </div>
+          <div class="field">
+            <label for="del-email" data-i18n="del.labelEmail">Correo electrónico vinculado (o correo de contacto)</label>
+            <input id="del-email" class="input" type="email" required placeholder="tu-correo@ejemplo.com" />
+          </div>
+          <div class="field">
+            <label for="del-reason" data-i18n="del.labelReason">Motivo (opcional)</label>
+            <textarea id="del-reason" class="textarea" placeholder="..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-danger" data-i18n="del.submitBtn">Enviar Solicitud de Eliminación</button>
+          <div id="deletion-feedback" class="notice hidden" role="status" aria-live="polite"></div>
+        </form>
+
+        <aside class="legal-card" style="display:flex;flex-direction:column;gap:20px">
+          <div>
+            <h3 data-i18n="del.whatDeletedTitle">Qué datos se eliminan (plazo máximo 30 días)</h3>
+            <ul data-lang-only="es" style="margin:10px 0 0;padding-left:18px;color:var(--text-secondary);font-size:0.88rem;line-height:1.65">
+              <li>Cuenta de autenticación (correo o vínculo de Play Games) en Supabase Auth.</li>
+              <li>Perfil público (<code>player_profiles</code>) y guardado en la nube (<code>player_saves</code>).</li>
+              <li>Mensajes pendientes en el buzón (<code>player_inbox</code>) y canjes promocionales.</li>
+            </ul>
+            <ul data-lang-only="en" class="hidden" style="margin:10px 0 0;padding-left:18px;color:var(--text-secondary);font-size:0.88rem;line-height:1.65">
+              <li>Authentication account (linked email or Play Games ID) in Supabase Auth.</li>
+              <li>Player profile (<code>player_profiles</code>) and cloud save data (<code>player_saves</code>).</li>
+              <li>Unclaimed inbox rewards (<code>player_inbox</code>) and promo redemption history.</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 data-i18n="del.whatKeptTitle">Qué información legal debemos conservar</h3>
+            <p data-lang-only="es" style="margin-top:8px;font-size:0.86rem">
+              Por obligaciones fiscales y prevención de fraude, los comprobantes financieros anonimizados de transacciones completadas en Google Play o pasarelas de pago pueden conservarse durante el periodo exigido por ley, desvinculados de tu perfil de juego. Para borrar también los datos locales en tu teléfono, desinstala <strong>Ascension of Gods</strong> o limpia el almacenamiento de la app en Android.
+            </p>
+            <p data-lang-only="en" class="hidden" style="margin-top:8px;font-size:0.86rem">
+              For tax compliance and fraud prevention, anonymized financial transaction receipts from Google Play or payment gateways may be retained as required by law, unlinked from your game profile. To also erase local device saves, uninstall <strong>Ascension of Gods</strong> or clear app storage on Android.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script type="module" src="../../js/pages/deleteAccount.js"></script>
+</body>
+</html>

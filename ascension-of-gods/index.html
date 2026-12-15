@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCENSION OF GODS — Official Game Page | DYLTEC Games</title>
+  <meta name="description" content="Ascension of Gods: action-RPG roguelike 3D con combate bullet hell, 10 Dioses míticos, 84 armas, 4 mascotas, 10 biomas y Torre Infinita para Android y PC." />
+  <link rel="icon" type="image/png" href="../assets/brand/playstore-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/tokens.css" />
+  <link rel="stylesheet" href="../styles/studio.css" />
+  <link rel="stylesheet" href="../styles/game.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <!-- ASCENSION OF GODS HERO -->
+    <section class="aog-hero">
+      <img src="../assets/art/aog-key-art.jpg" alt="Ascension of Gods Key Art" class="aog-hero-bg" />
+      <div class="aog-hero-scrim"></div>
+      <div class="container">
+        <div class="aog-hero-content">
+          <span class="eyebrow eyebrow-gold" data-i18n="aog.eyebrow">DYLTEC GAMES PRESENTA</span>
+          <div class="aog-hero-header">
+            <img src="../assets/brand/playstore-512.png" alt="Ascension of Gods Icon" class="aog-hero-icon" />
+            <h1 data-i18n="aog.h1">ASCENSION OF GODS</h1>
+          </div>
+          <p class="aog-hero-lead" data-i18n="aog.lead"></p>
+          <div class="aog-hero-meta">
+            <span data-i18n="aog.metaGenre"></span>
+            <span data-i18n="aog.metaPlatforms"></span>
+          </div>
+          <div class="aog-hero-actions">
+            <a id="btn-aog-playstore" href="#biomas" class="btn btn-gold" data-i18n="aog.ctaPlayStore">Próximamente en Google Play</a>
+            <a href="./shop/" class="btn btn-primary" data-i18n="aog.ctaShop">Abrir Web Shop Oficial</a>
+            <a href="./privacy/" class="btn btn-ghost" data-i18n="aog.ctaPrivacy">Política de Privacidad</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 10-GOD PANTHEON SHOWCASE -->
+    <section id="panteon" class="section" aria-labelledby="pantheon-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-gold" data-i18n="aog.pantheonEyebrow">EL GRAN SALÓN DEL PANTEÓN</span>
+            <h2 id="pantheon-heading" data-i18n="aog.pantheonHeading">Conoce a los 10 Dioses</h2>
+            <p data-i18n="aog.pantheonSub"></p>
+          </div>
+        </div>
+        <div class="pantheon-layout">
+          <div id="aog-god-roster" class="god-roster" role="tablist" aria-label="10 Gods"></div>
+          <article id="aog-god-detail" class="god-detail-card" aria-live="polite"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE GAME SYSTEMS -->
+    <section class="section section-border" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-cyan" data-i18n="aog.featuresEyebrow">SISTEMAS DEL JUEGO</span>
+            <h2 id="features-heading" data-i18n="aog.featuresHeading">Profundidad en cada incursión</h2>
+          </div>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card">
+            <h3 data-i18n="aog.f1Title"></h3>
+            <p data-i18n="aog.f1Body"></p>
+          </article>
+          <article class="feature-card">
+            <h3 data-i18n="aog.f2Title"></h3>
+            <p data-i18n="aog.f2Body"></p>
+          </article>
+          <article class="feature-card">
+            <h3 data-i18n="aog.f3Title"></h3>
+            <p data-i18n="aog.f3Body"></p>
+          </article>
+          <article class="feature-card">
+            <h3 data-i18n="aog.f4Title"></h3>
+            <p data-i18n="aog.f4Body"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- REAL IN-GAME GALLERY -->
+    <section class="section section-border" aria-labelledby="gallery-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="aog.galleryEyebrow">CAPTURAS REALES DEL MOTOR 3D</span>
+            <h2 id="gallery-heading" data-i18n="aog.galleryHeading">Galería In-Game</h2>
+          </div>
+        </div>
+        <div id="aog-gallery-grid" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- 10 BIOMES & BOSSES -->
+    <section id="biomas" class="section section-border" aria-labelledby="biomes-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-gold" data-i18n="aog.biomesEyebrow">10 BIOMAS · 27 RUTAS · 13 JEFES</span>
+            <h2 id="biomes-heading" data-i18n="aog.biomesHeading">Reinos de la Fractura</h2>
+          </div>
+        </div>
+        <div id="aog-biomes-list" class="biomes-table"></div>
+      </div>
+    </section>
+
+    <!-- GAME-SPECIFIC DEVLOGS -->
+    <section class="section section-border" aria-labelledby="devlog-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-amber" data-i18n="aog.devlogEyebrow">NOTAS DE PARCHE Y DEVLOGS</span>
+            <h2 id="devlog-heading" data-i18n="aog.devlogHeading">Últimas actualizaciones</h2>
+          </div>
+        </div>
+        <div id="aog-devlog-grid" class="news-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GALLERY LIGHTBOX -->
+  <div id="lightbox-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Screenshot Preview">
+    <div class="modal-panel" style="width:min(980px, 100%);padding:16px">
+      <div class="modal-top" style="margin-bottom:10px">
+        <p id="lightbox-cap" style="font-size:0.9rem;color:var(--text-primary)"></p>
+        <button id="btn-lightbox-close" type="button" class="btn btn-sm btn-ghost" aria-label="Close">✕</button>
+      </div>
+      <img id="lightbox-img" alt="" style="width:100%;border-radius:8px" />
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+  <script type="module" src="../js/pages/aogLanding.js"></script>
+</body>
+</html>
