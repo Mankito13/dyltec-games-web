@@ -1,6 +1,6 @@
 // Shared Responsive Navigation Bar, Inline Vector DT Emblem, ES/EN Switcher & Studio Footer
 
-import { SITE_CONFIG } from '../config.js';
+import { SITE_CONFIG } from '../config.js?v=20261216';
 import { applyTranslations, getLang, setLang } from './i18n.js';
 
 export function buildDtEmblemSvg(className = 'nav-brand-svg') {

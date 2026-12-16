@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from '../../config.js';
+import { SITE_CONFIG } from '../../config.js?v=20261216';
 import { AOG_BIOMES, AOG_GALLERY, AOG_GODS } from '../data/aogData.js';
 import { isEn, onLangChange } from '../i18n.js';
 import { mountShell } from '../shell.js';

@@ -91,6 +91,8 @@ function renderAuthView() {
         : 'Aún no has puesto tu URL y Publishable Key en config.js. Puedes probar todo ahora mismo en Modo Vista Previa Local.';
     }
   }
+  const demoBtn = document.getElementById('btn-admin-demo');
+  demoBtn?.classList.toggle('hidden', configured);
 }
 
 function renderWorkspace() {

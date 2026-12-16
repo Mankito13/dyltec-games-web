@@ -2,7 +2,7 @@
 // 100% compatible with Supabase Publishable Keys (`sb_publishable_...`) and Legacy anon keys.
 // Automatically provides a full local Demo Store when `config.js` has no Supabase URL yet.
 
-import { SITE_CONFIG } from '../config.js';
+import { SITE_CONFIG } from '../config.js?v=20261216';
 import { DEFAULT_STUDIO_GAMES, DEFAULT_STUDIO_POSTS } from './data/studioData.js';
 
 const ADMIN_SESSION_KEY = 'dyltec_admin_session_v1';
@@ -522,7 +522,16 @@ export async function adminSignIn(email, password) {
     const chk = await fetch(`${baseUrl()}/rest/v1/admin_users?user_id=eq.${encodeURIComponent(data.user.id)}&select=email,role`, {
       headers: authHeaders(data.access_token),
     });
-    const adminRows = chk.ok ? await chk.json() : [];
+    if (!chk.ok) {
+      return {
+        ok: false,
+        error:
+          chk.status === 403
+            ? 'HTTP 403 en public.admin_users: ejecuta el archivo actualizado supabase/studio_cms_admin.sql en Supabase SQL Editor para aplicar los permisos GRANT.'
+            : `Error consultando public.admin_users (HTTP ${chk.status}).`,
+      };
+    }
+    const adminRows = await chk.json();
     if (!Array.isArray(adminRows) || adminRows.length === 0) {
       return {
         ok: false,

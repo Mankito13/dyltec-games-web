@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from '../../config.js';
+import { SITE_CONFIG } from '../../config.js?v=20261216';
 import { WEB_SHOP_PRODUCTS } from '../data/aogData.js';
 import { isEn, onLangChange } from '../i18n.js';
 import { mountShell } from '../shell.js';
