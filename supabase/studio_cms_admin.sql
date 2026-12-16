@@ -367,6 +367,28 @@ $$;
 grant execute on function public.admin_upsert_promo_code(text, text, jsonb, integer, boolean) to authenticated;
 
 -- ============================================================================
+-- EXPLICIT TABLE & FUNCTION GRANTS (Mandatory in Supabase 2026+ Data API)
+-- ============================================================================
+grant usage on schema public to anon, authenticated, service_role;
+grant execute on function public.is_dyltec_admin() to anon, authenticated;
+
+grant select on public.admin_users to authenticated;
+grant select on public.studio_games to anon, authenticated;
+grant insert, update, delete on public.studio_games to authenticated;
+grant select on public.studio_posts to anon, authenticated;
+grant insert, update, delete on public.studio_posts to authenticated;
+grant insert on public.account_deletion_requests to anon, authenticated;
+grant select, update, delete on public.account_deletion_requests to authenticated;
+
+grant all on public.admin_users,
+  public.studio_games,
+  public.studio_posts,
+  public.account_deletion_requests
+to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ============================================================================
 -- HOW TO PROMOTE YOURSELF TO ADMIN (run once after creating your admin account
 -- in Supabase -> Authentication -> Users):
 --
