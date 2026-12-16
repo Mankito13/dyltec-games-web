@@ -9,13 +9,13 @@
 
 export const SITE_CONFIG = {
   studioName: 'DYLTEC Games',
-  contactEmail: 'soporte@dyltecgames.com',
-  privacyEmail: 'privacidad@dyltecgames.com',
+  contactEmail: 'dyltecgames@gmail.com',
+  privacyEmail: 'dyltecgames@gmail.com',
   websiteUrl: 'https://dyltecgames.com',
 
   // Connect your live Supabase project (same project as Ascension of Gods!)
-  supabaseUrl: '',
-  supabasePublishableKey: '',
+  supabaseUrl: 'https://cbhwblarkukutxzmndsa.supabase.co',
+  supabasePublishableKey: 'sb_publishable_hFLbuvyiAP2mXZCp8zJ4oQ_SexeaS_U',
 
   // Store & Community Links (update once live on each store)
   links: {
