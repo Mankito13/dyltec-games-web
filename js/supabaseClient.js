@@ -140,6 +140,300 @@ export async function fetchStudioGames() {
   }
 }
 
+const PLAYER_SESSION_KEY = 'dyltec_player_session_v1';
+const DEMO_PLAYER_ACCOUNTS_KEY = 'dyltec_demo_player_accounts_v1';
+
+export function getPlayerSession() {
+  try {
+    const raw = localStorage.getItem(PLAYER_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setPlayerSession(session) {
+  try {
+    if (!session) localStorage.removeItem(PLAYER_SESSION_KEY);
+    else localStorage.setItem(PLAYER_SESSION_KEY, JSON.stringify(session));
+  } catch {}
+}
+
+export function playerSignOut() {
+  setPlayerSession(null);
+}
+
+function loadDemoPlayerAccounts() {
+  try {
+    const raw = localStorage.getItem(DEMO_PLAYER_ACCOUNTS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  const seeded = {
+    'demo@dyltecgames.com': {
+      userId: 'demo-u-001',
+      email: 'demo@dyltecgames.com',
+      password: 'demo1234',
+      playerCode: 'AOG-7F4K-92Q1',
+      displayName: 'Mankito13 (Demo)',
+      essence: 2450,
+      unlockedGods: { aurelius: true, kronar: true, seleneira: true, alchemion: true },
+      removeAds: true,
+      starterBundle: false,
+      unclaimedInbox: 1,
+    },
+  };
+  try {
+    localStorage.setItem(DEMO_PLAYER_ACCOUNTS_KEY, JSON.stringify(seeded));
+  } catch {}
+  return seeded;
+}
+
+function saveDemoPlayerAccounts(accounts) {
+  try {
+    localStorage.setItem(DEMO_PLAYER_ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {}
+}
+
+async function refreshPlayerSession(session) {
+  if (!isSupabaseConfigured() || !session?.refreshToken) return null;
+  try {
+    const res = await fetch(`${baseUrl()}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ refresh_token: session.refreshToken }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => ({}));
+    if (!data?.access_token) return null;
+    const updated = {
+      ...session,
+      userId: data.user?.id || session.userId,
+      email: data.user?.email || session.email,
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token || session.refreshToken,
+    };
+    setPlayerSession(updated);
+    return updated;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPlayerAccountData(sessionInput = null) {
+  let session = sessionInput || getPlayerSession();
+  if (!session) return { ok: false, unauthenticated: true };
+
+  if (session.mode === 'demo' || !isSupabaseConfigured()) {
+    const accounts = loadDemoPlayerAccounts();
+    const acc = accounts[session.email] || Object.values(accounts)[0];
+    return {
+      ok: true,
+      demo: true,
+      userId: acc.userId,
+      email: acc.email,
+      playerCode: acc.playerCode,
+      displayName: acc.displayName,
+      essence: acc.essence ?? 2450,
+      unlockedGods: acc.unlockedGods || { aurelius: true },
+      removeAds: Boolean(acc.removeAds),
+      starterBundle: Boolean(acc.starterBundle),
+      unclaimedInbox: acc.unclaimedInbox ?? 0,
+      hasCloudSave: true,
+    };
+  }
+
+  const uid = encodeURIComponent(session.userId);
+  const queryAll = (token) =>
+    Promise.all([
+      fetch(`${baseUrl()}/rest/v1/player_profiles?user_id=eq.${uid}&select=player_code,display_name,platform_origin`, {
+        headers: authHeaders(token),
+      }),
+      fetch(`${baseUrl()}/rest/v1/player_saves?user_id=eq.${uid}&select=save_data,entitlements,save_revision,updated_at`, {
+        headers: authHeaders(token),
+      }),
+      fetch(`${baseUrl()}/rest/v1/player_inbox?user_id=eq.${uid}&claimed=eq.false&select=id`, {
+        headers: authHeaders(token),
+      }),
+    ]);
+
+  try {
+    let [profRes, saveRes, inboxRes] = await queryAll(session.accessToken);
+    if (profRes.status === 401 || saveRes.status === 401) {
+      const refreshed = await refreshPlayerSession(session);
+      if (!refreshed) {
+        playerSignOut();
+        return { ok: false, expired: true };
+      }
+      session = refreshed;
+      [profRes, saveRes, inboxRes] = await queryAll(session.accessToken);
+    }
+
+    const profiles = profRes.ok ? await profRes.json() : [];
+    const saves = saveRes.ok ? await saveRes.json() : [];
+    const inbox = inboxRes.ok ? await inboxRes.json() : [];
+
+    const prof = profiles?.[0] || null;
+    const saveRow = saves?.[0] || null;
+    const saveData = saveRow?.save_data || null;
+    const entitlements = saveRow?.entitlements || saveData?.entitlements || {};
+
+    return {
+      ok: true,
+      demo: false,
+      userId: session.userId,
+      email: session.email,
+      playerCode: prof?.player_code || saveData?.meta?.playerId || null,
+      displayName: prof?.display_name || session.email.split('@')[0],
+      essence: Number(saveData?.essence || 0),
+      unlockedGods: saveData?.unlockedGods || { aurelius: true },
+      removeAds: Boolean(entitlements?.removeAds),
+      starterBundle: Boolean(entitlements?.starterBundle),
+      unclaimedInbox: Array.isArray(inbox) ? inbox.length : 0,
+      hasCloudSave: Boolean(saveRow),
+      saveRevision: saveRow?.save_revision || 0,
+      updatedAt: saveRow?.updated_at || null,
+    };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+export async function playerSignIn(email, password) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail || !password) {
+    return { ok: false, code: 'missing_fields' };
+  }
+
+  if (!isSupabaseConfigured()) {
+    const accounts = loadDemoPlayerAccounts();
+    const acc = accounts[cleanEmail];
+    if (!acc || acc.password !== password) {
+      return { ok: false, code: 'invalid_credentials', demo: true };
+    }
+    const session = { mode: 'demo', userId: acc.userId, email: acc.email };
+    setPlayerSession(session);
+    const account = await fetchPlayerAccountData(session);
+    return { ok: true, session, account };
+  }
+
+  try {
+    const res = await fetch(`${baseUrl()}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ email: cleanEmail, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+      const rawErr = `${data.error_code || ''} ${data.error_description || ''} ${data.msg || ''} ${data.message || ''}`;
+      if (/email_not_confirmed|email not confirmed/i.test(rawErr)) {
+        return { ok: false, code: 'email_not_confirmed' };
+      }
+      if (/invalid_credentials|invalid login|invalid_grant/i.test(rawErr)) {
+        return { ok: false, code: 'invalid_credentials' };
+      }
+      return { ok: false, error: data.error_description || data.msg || data.message || `HTTP ${res.status}` };
+    }
+
+    const session = {
+      mode: 'supabase',
+      userId: data.user?.id,
+      email: data.user?.email || cleanEmail,
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token || '',
+    };
+    setPlayerSession(session);
+    const account = await fetchPlayerAccountData(session);
+    return { ok: true, session, account };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+export async function playerSignUp(email, password) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@') || String(password || '').length < 6) {
+    return { ok: false, code: 'weak_input' };
+  }
+
+  if (!isSupabaseConfigured()) {
+    const accounts = loadDemoPlayerAccounts();
+    if (accounts[cleanEmail]) {
+      return { ok: false, alreadyRegistered: true, code: 'already_registered', demo: true };
+    }
+    const rand = () => Math.random().toString(36).slice(2, 6).toUpperCase();
+    const uid = `demo-u-${Date.now()}`;
+    accounts[cleanEmail] = {
+      userId: uid,
+      email: cleanEmail,
+      password,
+      playerCode: `AOG-${rand()}-${rand()}`,
+      displayName: cleanEmail.split('@')[0],
+      essence: 0,
+      unlockedGods: { aurelius: true },
+      removeAds: false,
+      starterBundle: false,
+      unclaimedInbox: 0,
+    };
+    saveDemoPlayerAccounts(accounts);
+    const session = { mode: 'demo', userId: uid, email: cleanEmail };
+    setPlayerSession(session);
+    const account = await fetchPlayerAccountData(session);
+    return { ok: true, session, account };
+  }
+
+  try {
+    const res = await fetch(`${baseUrl()}/auth/v1/signup`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ email: cleanEmail, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    const rawErr = `${data.error_code || ''} ${data.code || ''} ${data.msg || ''} ${data.message || ''} ${data.error_description || ''}`;
+    const userObj = data.user || (data.id ? data : null);
+
+    const explicitDuplicate =
+      !res.ok &&
+      (data.error_code === 'user_already_exists' ||
+        /already registered|already exists|duplicate/i.test(rawErr));
+    const obfuscatedDuplicate =
+      res.ok && Array.isArray(userObj?.identities) && userObj.identities.length === 0;
+
+    if (explicitDuplicate || obfuscatedDuplicate) {
+      return { ok: false, alreadyRegistered: true, code: 'already_registered' };
+    }
+
+    if (!res.ok) {
+      return { ok: false, error: data.msg || data.message || data.error_description || `HTTP ${res.status}` };
+    }
+
+    if (!data.access_token) {
+      return { ok: true, pendingConfirmation: true, email: cleanEmail };
+    }
+
+    const session = {
+      mode: 'supabase',
+      userId: userObj?.id,
+      email: userObj?.email || cleanEmail,
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token || '',
+    };
+    setPlayerSession(session);
+    const account = await fetchPlayerAccountData(session);
+    return { ok: true, session, account };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+export async function playerEnterDemoAccount() {
+  const accounts = loadDemoPlayerAccounts();
+  const demo = accounts['demo@dyltecgames.com'];
+  const session = { mode: 'demo', userId: demo.userId, email: demo.email };
+  setPlayerSession(session);
+  const account = await fetchPlayerAccountData(session);
+  return { ok: true, session, account };
+}
+
 export async function verifyWebShopPlayer(playerCode) {
   const clean = String(playerCode || '').trim().toUpperCase();
   if (!/^AOG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(clean)) {

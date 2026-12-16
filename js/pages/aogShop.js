@@ -2,14 +2,124 @@ import { SITE_CONFIG } from '../../config.js';
 import { WEB_SHOP_PRODUCTS } from '../data/aogData.js';
 import { isEn, onLangChange } from '../i18n.js';
 import { mountShell } from '../shell.js';
-import { verifyWebShopPlayer } from '../supabaseClient.js';
+import {
+  fetchPlayerAccountData,
+  getPlayerSession,
+  isSupabaseConfigured,
+  playerEnterDemoAccount,
+  playerSignIn,
+  playerSignOut,
+  playerSignUp,
+} from '../supabaseClient.js';
 
 let activeCategory = 'all';
-let verifiedPlayer = null;
+let authTab = 'signin'; // 'signin' | 'signup'
+let currentAccount = null;
 let selectedProduct = null;
 
 function formatCop(val) {
   return `$${Number(val).toLocaleString('es-CO')} COP`;
+}
+
+function isProductOwned(sku) {
+  if (!currentAccount) return false;
+  if (sku === 'aog_remove_ads_pass') return Boolean(currentAccount.removeAds);
+  if (sku === 'aog_starter_bundle') return Boolean(currentAccount.starterBundle);
+  if (sku.startsWith('aog_god_')) {
+    const godId = sku.replace('aog_god_', '');
+    return Boolean(currentAccount.unlockedGods?.[godId]);
+  }
+  return false;
+}
+
+function showAuthNotice(text, tone = 'warn') {
+  const el = document.getElementById('shop-auth-status');
+  if (!el) return;
+  el.className = `notice ${tone} verify-status`;
+  el.textContent = text;
+  el.classList.remove('hidden');
+}
+
+function hideAuthNotice() {
+  document.getElementById('shop-auth-status')?.classList.add('hidden');
+}
+
+function renderAuthCard() {
+  const en = isEn();
+  const loggedOutEl = document.getElementById('shop-auth-logged-out');
+  const loggedInEl = document.getElementById('shop-auth-logged-in');
+  const isSignedIn = Boolean(currentAccount && currentAccount.ok);
+
+  loggedOutEl?.classList.toggle('hidden', isSignedIn);
+  loggedInEl?.classList.toggle('hidden', !isSignedIn);
+
+  if (!isSignedIn) {
+    const isSignIn = authTab === 'signin';
+    document.getElementById('btn-shop-tab-signin')?.classList.toggle('active', isSignIn);
+    document.getElementById('btn-shop-tab-signup')?.classList.toggle('active', !isSignIn);
+    const submitBtn = document.getElementById('btn-shop-auth-submit');
+    if (submitBtn) {
+      submitBtn.textContent = isSignIn
+        ? en ? 'Sign In to Shop' : 'Entrar a la Tienda'
+        : en ? 'Create Account' : 'Crear Cuenta';
+    }
+    const passInput = document.getElementById('shop-auth-password');
+    if (passInput) {
+      passInput.autocomplete = isSignIn ? 'current-password' : 'new-password';
+    }
+    const demoBtn = document.getElementById('btn-shop-demo-login');
+    demoBtn?.classList.toggle('hidden', isSupabaseConfigured());
+    return;
+  }
+
+  const avatarEl = document.getElementById('shop-acc-avatar');
+  const nameEl = document.getElementById('shop-acc-name');
+  const emailEl = document.getElementById('shop-acc-email');
+  const codeEl = document.getElementById('shop-acc-code');
+  const statsEl = document.getElementById('shop-acc-stats');
+  const accNoticeEl = document.getElementById('shop-acc-notice');
+
+  const displayName = currentAccount.displayName || currentAccount.email.split('@')[0];
+  if (avatarEl) avatarEl.textContent = displayName.slice(0, 2).toUpperCase();
+  if (nameEl) {
+    nameEl.textContent = currentAccount.demo
+      ? `${displayName} · ${en ? 'Preview Mode' : 'Vista Previa'}`
+      : displayName;
+  }
+  if (emailEl) emailEl.textContent = currentAccount.email;
+  if (codeEl) {
+    codeEl.textContent = currentAccount.playerCode
+      ? `ID: ${currentAccount.playerCode}`
+      : en
+        ? 'No cloud save yet'
+        : 'Sin partida sincronizada aún';
+  }
+
+  const unlockedCount = Object.values(currentAccount.unlockedGods || {}).filter(Boolean).length;
+  if (statsEl) {
+    statsEl.innerHTML = `
+      <span class="shop-stat-chip accent-gold">${en ? 'Essence' : 'Esencia'}: <strong>◈ ${Number(currentAccount.essence || 0).toLocaleString()}</strong></span>
+      <span class="shop-stat-chip">${en ? 'Gods' : 'Dioses'}: <strong>${unlockedCount} / 10</strong></span>
+      <span class="shop-stat-chip accent-cyan">${en ? 'Inbox' : 'Buzón'}: <strong>${currentAccount.unclaimedInbox || 0}</strong></span>
+      ${
+        currentAccount.removeAds
+          ? `<span class="shop-stat-chip" style="border-color:rgba(74,222,128,0.35)"><strong style="color:#4ade80">✓ ${en ? 'Remove-Ads Active' : 'Sin Anuncios Activo'}</strong></span>`
+          : ''
+      }
+    `;
+  }
+
+  if (accNoticeEl) {
+    if (!currentAccount.hasCloudSave && !currentAccount.demo) {
+      accNoticeEl.className = 'notice warn verify-status';
+      accNoticeEl.textContent = en
+        ? 'Tip: Open Ascension of Gods once and sign in with this same email so your progress syncs with your purchases.'
+        : 'Consejo: Abre Ascension of Gods e inicia sesión con este mismo correo para que tus compras se entreguen directo a tu Buzón.';
+      accNoticeEl.classList.remove('hidden');
+    } else {
+      accNoticeEl.classList.add('hidden');
+    }
+  }
 }
 
 function renderCatalog() {
@@ -22,9 +132,10 @@ function renderCatalog() {
       : WEB_SHOP_PRODUCTS.filter((p) => p.category === activeCategory);
 
   grid.innerHTML = list
-    .map(
-      (p) => `
-      <article class="shop-card">
+    .map((p) => {
+      const owned = isProductOwned(p.sku);
+      return `
+      <article class="shop-card${owned ? ' is-owned' : ''}">
         <div class="shop-card-top">
           <span class="tag tag-gold">${en ? p.badgeEn : p.badgeEs}</span>
           <span class="shop-sku">${p.sku}</span>
@@ -36,13 +147,15 @@ function renderCatalog() {
             <strong>$${p.usd.toFixed(2)} USD</strong>
             <span>≈ ${formatCop(p.cop)}</span>
           </div>
-          <button type="button" class="btn btn-sm btn-gold" data-buy-sku="${p.sku}">
-            ${en ? 'Select' : 'Elegir'}
-          </button>
+          ${
+            owned
+              ? `<span class="shop-owned-pill">✓ ${en ? 'Already Owned' : 'Ya en tu cuenta'}</span>`
+              : `<button type="button" class="btn btn-sm btn-gold" data-buy-sku="${p.sku}">${en ? 'Select' : 'Elegir'}</button>`
+          }
         </div>
       </article>
-    `
-    )
+    `;
+    })
     .join('');
 
   grid.querySelectorAll('[data-buy-sku]').forEach((btn) => {
@@ -61,14 +174,15 @@ function openCheckoutModal() {
   if (!modal || !selectedProduct) return;
   const en = isEn();
 
-  if (!verifiedPlayer) {
-    const verifyStatus = document.getElementById('player-verify-status');
-    verifyStatus.className = 'notice warn verify-status';
-    verifyStatus.textContent = en
-      ? 'Please enter and verify your Player ID (AOG-XXXX-XXXX) first so we know which Inbox to deliver your purchase to.'
-      : 'Primero ingresa y verifica tu ID de Jugador (AOG-XXXX-XXXX) para saber a qué Buzón entregar tu compra.';
-    verifyStatus.classList.remove('hidden');
-    document.getElementById('shop-player-id')?.focus();
+  if (!currentAccount || !currentAccount.ok) {
+    showAuthNotice(
+      en
+        ? 'Sign in with your Ascension of Gods account first so your purchase is delivered securely to your Inbox.'
+        : 'Primero inicia sesión con tu cuenta de Ascension of Gods para entregar tu compra de forma segura a tu Buzón.',
+      'warn'
+    );
+    document.getElementById('shop-auth-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('shop-auth-email')?.focus();
     return;
   }
 
@@ -78,8 +192,8 @@ function openCheckoutModal() {
         <strong>${en ? selectedProduct.nameEn : selectedProduct.nameEs}</strong>
         <span class="tag tag-gold">$${selectedProduct.usd.toFixed(2)} USD · ≈ ${formatCop(selectedProduct.cop)}</span>
       </div>
-      <p style="font-size:0.84rem">${en ? 'Delivering to Player ID:' : 'Entrega al ID de Jugador:'} <code>${verifiedPlayer.player_code}</code> (${verifiedPlayer.display_name})</p>
-      <p style="font-size:0.78rem;color:var(--text-muted)">SKU: ${selectedProduct.sku}</p>
+      <p style="font-size:0.84rem">${en ? 'Verified Account:' : 'Cuenta verificada:'} <strong>${currentAccount.email}</strong>${currentAccount.playerCode ? ` (<code>${currentAccount.playerCode}</code>)` : ''}</p>
+      <p style="font-size:0.78rem;color:var(--text-muted)">SKU: ${selectedProduct.sku} · ${en ? 'Delivery: In-game Inbox' : 'Entrega: Buzón dentro del juego'}</p>
     </div>
   `;
   noticeEl.classList.add('hidden');
@@ -92,54 +206,155 @@ function triggerGateway(provider) {
   if (!SITE_CONFIG.webShopCheckoutEndpoint) {
     noticeEl.className = 'notice warn';
     noticeEl.textContent = en
-      ? `Gateway ready (${provider}): connect your Wompi / MercadoPago / Stripe Supabase Edge Function in config.js (webShopCheckoutEndpoint) to process live orders and deposit directly into player_inbox.`
-      : `Pasarela lista (${provider}): conecta tu Supabase Edge Function de Wompi / MercadoPago / Stripe en config.js (webShopCheckoutEndpoint) para cobrar en vivo y depositar automáticamente en player_inbox.`;
+      ? `Gateway ready (${provider}): connect your Wompi / MercadoPago / Stripe Supabase Edge Function in config.js (webShopCheckoutEndpoint) to process live orders for ${currentAccount.email} and deposit directly into player_inbox.`
+      : `Pasarela lista (${provider}): conecta tu Supabase Edge Function de Wompi / MercadoPago / Stripe en config.js (webShopCheckoutEndpoint) para cobrar en vivo a ${currentAccount.email} y depositar automáticamente en player_inbox.`;
     noticeEl.classList.remove('hidden');
     return;
   }
 
   const target = `${SITE_CONFIG.webShopCheckoutEndpoint}?provider=${encodeURIComponent(provider)}&sku=${encodeURIComponent(
     selectedProduct.sku
-  )}&player_code=${encodeURIComponent(verifiedPlayer.player_code)}`;
+  )}&user_id=${encodeURIComponent(currentAccount.userId)}&player_code=${encodeURIComponent(
+    currentAccount.playerCode || ''
+  )}`;
   window.location.href = target;
+}
+
+async function handleAuthSubmit(e) {
+  e.preventDefault();
+  const en = isEn();
+  const email = document.getElementById('shop-auth-email')?.value || '';
+  const password = document.getElementById('shop-auth-password')?.value || '';
+  const submitBtn = document.getElementById('btn-shop-auth-submit');
+
+  if (submitBtn) submitBtn.disabled = true;
+  showAuthNotice(en ? 'Authenticating...' : 'Verificando cuenta...', '');
+
+  const res = authTab === 'signin' ? await playerSignIn(email, password) : await playerSignUp(email, password);
+  if (submitBtn) submitBtn.disabled = false;
+
+  if (!res.ok) {
+    if (res.alreadyRegistered) {
+      authTab = 'signin';
+      renderAuthCard();
+      document.getElementById('shop-auth-password')?.focus();
+      showAuthNotice(
+        en
+          ? 'An account already exists with that email. We switched you to "Sign In" — enter your password.'
+          : 'Ya existe una cuenta registrada con ese correo. Cambiamos a «Iniciar Sesión» — ingresa tu contraseña.',
+        'warn'
+      );
+      return;
+    }
+    if (res.code === 'email_not_confirmed') {
+      showAuthNotice(
+        en
+          ? 'Your email is not confirmed yet. Check your inbox (or disable "Confirm email" in Supabase Auth).'
+          : 'Tu correo aún no está confirmado. Revisa tu bandeja de entrada (o desactiva "Confirm email" en Supabase Auth).',
+        'warn'
+      );
+      return;
+    }
+    if (res.code === 'invalid_credentials') {
+      showAuthNotice(
+        en
+          ? 'Incorrect email or password. If you have not created an account yet, switch to "Create Account".'
+          : 'Correo o contraseña incorrectos. Si aún no tienes cuenta, cambia a «Crear Cuenta».',
+        'err'
+      );
+      return;
+    }
+    if (res.code === 'weak_input') {
+      showAuthNotice(
+        en
+          ? 'Enter a valid email and a password of at least 6 characters.'
+          : 'Ingresa un correo válido y una contraseña de al menos 6 caracteres.',
+        'err'
+      );
+      return;
+    }
+    showAuthNotice(res.error || (en ? 'Authentication failed.' : 'Error al autenticar.'), 'err');
+    return;
+  }
+
+  if (res.pendingConfirmation) {
+    showAuthNotice(
+      en
+        ? `Confirmation link sent to ${res.email}. Confirm your email and then Sign In.`
+        : `Te enviamos un enlace de confirmación a ${res.email}. Confírmalo y luego inicia sesión.`,
+      'ok'
+    );
+    authTab = 'signin';
+    renderAuthCard();
+    return;
+  }
+
+  const passEl = document.getElementById('shop-auth-password');
+  if (passEl) passEl.value = '';
+  hideAuthNotice();
+  currentAccount = res.account;
+  renderAuthCard();
+  renderCatalog();
+}
+
+async function restoreSession() {
+  const existing = getPlayerSession();
+  if (!existing) {
+    currentAccount = null;
+    renderAuthCard();
+    renderCatalog();
+    return;
+  }
+  const account = await fetchPlayerAccountData(existing);
+  currentAccount = account?.ok ? account : null;
+  renderAuthCard();
+  renderCatalog();
 }
 
 function init() {
   mountShell({ root: '../../', active: 'shop' });
 
-  const input = document.getElementById('shop-player-id');
-  const statusEl = document.getElementById('player-verify-status');
+  document.getElementById('btn-shop-tab-signin')?.addEventListener('click', () => {
+    authTab = 'signin';
+    hideAuthNotice();
+    renderAuthCard();
+  });
+  document.getElementById('btn-shop-tab-signup')?.addEventListener('click', () => {
+    authTab = 'signup';
+    hideAuthNotice();
+    renderAuthCard();
+  });
+  document.getElementById('shop-auth-form')?.addEventListener('submit', handleAuthSubmit);
 
-  document.getElementById('btn-verify-player')?.addEventListener('click', async () => {
-    const en = isEn();
-    const val = (input?.value || '').trim().toUpperCase();
-    statusEl.classList.remove('hidden');
-    statusEl.className = 'notice verify-status';
-    statusEl.textContent = en ? 'Checking Player ID...' : 'Verificando ID de Jugador...';
-
-    const res = await verifyWebShopPlayer(val);
-    if (res.invalidFormat) {
-      verifiedPlayer = null;
-      statusEl.className = 'notice err verify-status';
-      statusEl.textContent = en
-        ? 'Invalid format. Use AOG-XXXX-XXXX (find it inside the game under Account -> Player ID).'
-        : 'Formato inválido. Usa el formato AOG-XXXX-XXXX (encuéntralo en el juego en Cuenta → ID Jugador).';
-      return;
+  document.getElementById('btn-shop-demo-login')?.addEventListener('click', async () => {
+    const res = await playerEnterDemoAccount();
+    if (res.ok) {
+      hideAuthNotice();
+      currentAccount = res.account;
+      renderAuthCard();
+      renderCatalog();
     }
-    if (!res.found) {
-      verifiedPlayer = null;
-      statusEl.className = 'notice err verify-status';
-      statusEl.textContent = en
-        ? `Player ID "${val}" was not found in cloud saves yet. Open the game once while online so your profile syncs.`
-        : `No encontramos el ID "${val}" en la nube todavía. Abre el juego una vez con internet para sincronizar tu perfil.`;
-      return;
-    }
+  });
 
-    verifiedPlayer = res;
-    statusEl.className = 'notice ok verify-status';
-    statusEl.textContent = en
-      ? `Verified: ${res.player_code} · ${res.display_name}${res.demo ? ' (Preview Mode)' : ''}`
-      : `Jugador verificado: ${res.player_code} · ${res.display_name}${res.demo ? ' (Modo Vista Previa)' : ''}`;
+  document.getElementById('btn-shop-refresh-account')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btn-shop-refresh-account');
+    if (btn) btn.disabled = true;
+    const fresh = await fetchPlayerAccountData();
+    if (btn) btn.disabled = false;
+    if (fresh?.ok) {
+      currentAccount = fresh;
+      renderAuthCard();
+      renderCatalog();
+    }
+  });
+
+  document.getElementById('btn-shop-signout')?.addEventListener('click', () => {
+    playerSignOut();
+    currentAccount = null;
+    authTab = 'signin';
+    hideAuthNotice();
+    renderAuthCard();
+    renderCatalog();
   });
 
   document.querySelectorAll('.shop-tab').forEach((btn) => {
@@ -159,8 +374,11 @@ function init() {
   document.getElementById('btn-pay-mp')?.addEventListener('click', () => triggerGateway('mercadopago'));
   document.getElementById('btn-pay-stripe')?.addEventListener('click', () => triggerGateway('stripe'));
 
-  renderCatalog();
-  onLangChange(() => renderCatalog());
+  restoreSession();
+  onLangChange(() => {
+    renderAuthCard();
+    renderCatalog();
+  });
 }
 
 init();

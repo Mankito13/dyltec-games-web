@@ -23,16 +23,51 @@
         <h1 data-i18n="shop.h1">Bazar Web del Panteón</h1>
         <p data-i18n="shop.lead"></p>
 
-        <div class="player-verify-bar">
-          <label for="shop-player-id" style="font-family:var(--font-display);font-weight:700;font-size:0.95rem" data-i18n="shop.step1Label">
-            1. Ingresa tu ID de Jugador
-          </label>
-          <div class="player-verify-row">
-            <input id="shop-player-id" class="input" type="text" placeholder="AOG-7F4K-92Q1" maxlength="14" autocomplete="off" />
-            <button id="btn-verify-player" type="button" class="btn btn-cyan" data-i18n="shop.verifyBtn">Verificar Jugador</button>
+        <div id="shop-auth-card" class="shop-auth-card">
+          <!-- Logged Out: Sign In / Create Account -->
+          <div id="shop-auth-logged-out">
+            <div class="shop-auth-head">
+              <span class="shop-auth-title" data-i18n="shop.step1Label">1. Inicia sesión con tu cuenta del juego</span>
+              <div class="shop-auth-tabs" role="tablist">
+                <button id="btn-shop-tab-signin" type="button" class="shop-auth-tab active" data-i18n="shop.tabSignIn">Iniciar Sesión</button>
+                <button id="btn-shop-tab-signup" type="button" class="shop-auth-tab" data-i18n="shop.tabSignUp">Crear Cuenta</button>
+              </div>
+            </div>
+
+            <form id="shop-auth-form" class="shop-auth-form" autocomplete="on">
+              <input id="shop-auth-email" class="input" type="email" required autocomplete="email" data-i18n-placeholder="shop.emailPlaceholder" placeholder="tu-correo@ejemplo.com" />
+              <input id="shop-auth-password" class="input" type="password" required minlength="6" autocomplete="current-password" data-i18n-placeholder="shop.passPlaceholder" placeholder="Contraseña (mín. 6 caracteres)" />
+              <button id="btn-shop-auth-submit" type="submit" class="btn btn-cyan" data-i18n="shop.btnSignIn">Entrar a la Tienda</button>
+            </form>
+
+            <div class="shop-auth-actions">
+              <button id="btn-shop-demo-login" type="button" class="btn btn-sm btn-ghost hidden" data-i18n="shop.btnDemoLogin">Probar con Cuenta Demo</button>
+            </div>
+            <p class="verify-hint" data-i18n="shop.step1Hint"></p>
+            <div id="shop-auth-status" class="notice hidden verify-status" role="status" aria-live="polite"></div>
           </div>
-          <p class="verify-hint" data-i18n="shop.step1Hint"></p>
-          <div id="player-verify-status" class="notice hidden verify-status" role="status" aria-live="polite"></div>
+
+          <!-- Logged In: Verified Player Account Telemetry -->
+          <div id="shop-auth-logged-in" class="hidden">
+            <div class="shop-account-bar">
+              <div class="shop-account-identity">
+                <div id="shop-acc-avatar" class="shop-account-avatar">DT</div>
+                <div>
+                  <div id="shop-acc-name" class="shop-account-name">—</div>
+                  <div class="shop-account-meta">
+                    <span id="shop-acc-email">—</span>
+                    <code id="shop-acc-code">—</code>
+                  </div>
+                </div>
+              </div>
+              <div class="shop-account-btns">
+                <button id="btn-shop-refresh-account" type="button" class="btn btn-sm btn-ghost" data-i18n="shop.btnRefresh">Actualizar</button>
+                <button id="btn-shop-signout" type="button" class="btn btn-sm btn-ghost" data-i18n="shop.btnSignOut">Cerrar Sesión</button>
+              </div>
+            </div>
+            <div id="shop-acc-stats" class="shop-account-stats"></div>
+            <div id="shop-acc-notice" class="notice hidden verify-status" role="status" aria-live="polite"></div>
+          </div>
         </div>
       </div>
     </section>
