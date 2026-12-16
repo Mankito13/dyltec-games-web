@@ -391,6 +391,10 @@ export async function playerSignUp(email, password) {
     const rawErr = `${data.error_code || ''} ${data.code || ''} ${data.msg || ''} ${data.message || ''} ${data.error_description || ''}`;
     const userObj = data.user || (data.id ? data : null);
 
+    if (res.status === 429 || /over_email_send_rate_limit|rate limit/i.test(rawErr)) {
+      return { ok: false, code: 'email_rate_limit' };
+    }
+
     const explicitDuplicate =
       !res.ok &&
       (data.error_code === 'user_already_exists' ||

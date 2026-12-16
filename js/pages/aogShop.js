@@ -246,6 +246,15 @@ async function handleAuthSubmit(e) {
       );
       return;
     }
+    if (res.code === 'email_rate_limit') {
+      showAuthNotice(
+        en
+          ? 'Supabase free email limit reached (2/hour). Disable "Confirm email" in Supabase → Authentication → Providers → Email for instant signup.'
+          : 'Límite de correos gratuitos de Supabase alcanzado (2/hora). Desactiva "Confirm email" en Supabase → Authentication → Providers → Email para registro inmediato.',
+        'warn'
+      );
+      return;
+    }
     if (res.code === 'email_not_confirmed') {
       showAuthNotice(
         en
