@@ -6,9 +6,9 @@ export const DEFAULT_STUDIO_GAMES = [
     slug: 'ascension-of-gods',
     title: 'ASCENSION OF GODS',
     tagline_es:
-      'Action-RPG roguelike 3D con combate bullet hell, 10 Dioses míticos, 84 armas, mascotas tácticas y Torre Infinita.',
+      'Action-RPG roguelike 3D con combate bullet hell, 11 Dioses míticos, 88 armas, 5 mascotas, Temporada I: Eclipse del Olimpo y Torre Infinita.',
     tagline_en:
-      'Stylized low-poly 3D bullet-hell action roguelike with 10 mythic Gods, 84 weapons, tactical pets, and Infinite Tower.',
+      'Stylized low-poly 3D bullet-hell action roguelike with 11 mythic Gods, 88 weapons, 5 tactical pets, Season I: Eclipse of Olympus, and Infinite Tower.',
     status: 'beta',
     platforms: ['Android', 'Web', 'Steam (Soon)', 'Epic (Soon)'],
     featured: true,
@@ -17,6 +17,24 @@ export const DEFAULT_STUDIO_GAMES = [
 ];
 
 export const DEFAULT_STUDIO_POSTS = [
+  {
+    id: 'seed-season-1',
+    slug: 'season-1-eclipse-del-olimpo-battle-pass-skins',
+    game_slug: 'ascension-of-gods',
+    category: 'patch_notes',
+    title_es: 'Temporada I: Eclipse del Olimpo — Pase de Batalla, 6 Aspectos 3D y Santuario de Ambrosía',
+    title_en: 'Season I: Eclipse of Olympus — Battle Pass, 6 3D Skins & Secret Ambrosia Sanctuary',
+    summary_es:
+      'Llega la actualización más grande hasta la fecha: Pase del Olimpo de 30 niveles, Fragmentos de Ambrosía (✦), 6 aspectos 3D con forma Base + Ascendida y armas en el Códice, visor 3D interactivo y la cámara oscura secreta de Tier 4.',
+    summary_en:
+      'Our largest update yet arrives: 30-tier Olympus Battle Pass, Ambrosia Fragments (✦), 6 bespoke 3D skins with Base + Ascended forms & Codex weapon skins, interactive 3D store viewer, and the secret Tier 4 dark temple corridor.',
+    body_es:
+      'La Temporada I: Eclipse del Olimpo inaugura el Pase de Batalla (30 niveles, 30 ✦ gratis o 250 ✦ recuperables en el Pase del Olimpo + 2 skins exclusivas de Aurelius), 4 aspectos temáticos de tienda para Seleneira, Nyxario, Vulkanox y Petalia, además de la nueva cámara secreta de obsidiana tras completar cualquier Tier 4 en Difícil o Tormento.',
+    body_en:
+      'Season I: Eclipse of Olympus launches the 30-tier Battle Pass (30 ✦ free or 250 ✦ recoverable on the Olympus Pass + 2 exclusive Aurelius skins), 4 Eclipse store skins for Seleneira, Nyxario, Vulkanox, and Petalia, plus the secret obsidian Ambrosia corridor on Hard/Torment Tier 4 clears.',
+    published: true,
+    published_at: '2026-12-28T03:00:00Z',
+  },
   {
     id: 'seed-1',
     slug: 'ascension-of-gods-android-beta-ready',

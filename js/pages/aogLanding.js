@@ -1,11 +1,37 @@
 import { SITE_CONFIG } from '../../config.js?v=20261216';
-import { AOG_BIOMES, AOG_GALLERY, AOG_GODS } from '../data/aogData.js';
+import { AOG_BIOMES, AOG_GALLERY, AOG_GODS, AOG_SKINS } from '../data/aogData.js';
 import { isEn, onLangChange } from '../i18n.js';
 import { mountShell } from '../shell.js';
 import { fetchPublishedPosts } from '../supabaseClient.js';
 
 let selectedGodId = 'aurelius';
 let aogPosts = [];
+
+function renderSeasonSkins() {
+  const grid = document.getElementById('aog-skins-grid');
+  if (!grid) return;
+  const en = isEn();
+  grid.innerHTML = AOG_SKINS.map((s) => {
+    const isBp = s.source === 'battle_pass';
+    return `
+      <article class="skin-showcase-card${isBp ? ' is-bp' : ''}" style="--skin-top:${s.bgTop};--skin-bot:${s.bgBot};--skin-accent:${s.accent}">
+        <div class="skin-showcase-stage">
+          <span class="tag ${isBp ? 'tag-gold' : 'tag-rose'}">${en ? s.badgeEn : s.badgeEs}</span>
+          <img src="../assets/art/${s.art}" alt="${s.godName} · ${en ? s.nameEn : s.nameEs}" loading="lazy" />
+        </div>
+        <div class="skin-showcase-body">
+          <span class="skin-god-eyebrow" style="color:${s.accent}">${s.godName}</span>
+          <h3>${en ? s.nameEn : s.nameEs}</h3>
+          <p>${en ? s.loreEn : s.loreEs}</p>
+          <div class="skin-showcase-meta">
+            <span>⚔ ${en ? s.weaponEn : s.weaponEs}</span>
+            <span>${isBp ? (en ? 'Battle Pass T1' : 'Exclusiva Pase T1') : '200 ✦ · $4.99'}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
 
 function renderGodRoster() {
   const rosterEl = document.getElementById('aog-god-roster');
@@ -33,9 +59,12 @@ function renderGodRoster() {
   const st = god.stats;
   detailEl.innerHTML = `
     <div class="god-detail-top">
-      <div>
-        <h3 class="god-detail-name" style="color:${god.accent}">${god.name}</h3>
-        <p>${en ? god.roleEn : god.roleEs}</p>
+      <div class="god-detail-id">
+        ${god.art ? `<img src="../assets/art/${god.art}" alt="${god.name}" class="god-detail-portrait" style="--god-accent:${god.accent}" />` : ''}
+        <div>
+          <h3 class="god-detail-name" style="color:${god.accent}">${god.name}</h3>
+          <p>${en ? god.roleEn : god.roleEs}</p>
+        </div>
       </div>
       <span class="tag tag-gold">${en ? god.unlockEn : god.unlockEs}</span>
     </div>
@@ -169,6 +198,7 @@ async function init() {
     if (e.key === 'Escape') lightbox?.classList.add('hidden');
   });
 
+  renderSeasonSkins();
   renderGodRoster();
   renderGallery();
   renderBiomes();
@@ -177,6 +207,7 @@ async function init() {
   renderDevlogs();
 
   onLangChange(() => {
+    renderSeasonSkins();
     renderGodRoster();
     renderGallery();
     renderBiomes();

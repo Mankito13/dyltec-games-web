@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles/tokens.css" />
   <link rel="stylesheet" href="../styles/studio.css" />
-  <link rel="stylesheet" href="../styles/game.css" />
+  <link rel="stylesheet" href="../styles/game.css?v=20261228" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -42,18 +42,33 @@
       </div>
     </section>
 
-    <!-- INTERACTIVE 10-GOD PANTHEON SHOWCASE -->
-    <section id="panteon" class="section" aria-labelledby="pantheon-heading">
+    <!-- SEASON I: ECLIPSE DEL OLIMPO SHOWCASE -->
+    <section id="temporada-1" class="section section-border season-eclipse-section" aria-labelledby="season-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-gold" data-i18n="aog.seasonEyebrow">TEMPORADA I · PASE DEL OLIMPO Y ASPECTOS 3D</span>
+            <h2 id="season-heading" data-i18n="aog.seasonHeading">Eclipse del Olimpo</h2>
+            <p data-i18n="aog.seasonSub"></p>
+          </div>
+          <a href="./shop/" class="btn btn-gold" data-i18n="aog.seasonCta">Ver Pase y Aspectos en la Web Shop</a>
+        </div>
+        <div id="aog-skins-grid" class="skins-showcase-grid"></div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 11-GOD PANTHEON SHOWCASE -->
+    <section id="panteon" class="section section-border" aria-labelledby="pantheon-heading">
       <div class="container">
         <div class="section-head">
           <div>
             <span class="eyebrow eyebrow-gold" data-i18n="aog.pantheonEyebrow">EL GRAN SALÓN DEL PANTEÓN</span>
-            <h2 id="pantheon-heading" data-i18n="aog.pantheonHeading">Conoce a los 10 Dioses</h2>
+            <h2 id="pantheon-heading" data-i18n="aog.pantheonHeading">Conoce a los 11 Dioses</h2>
             <p data-i18n="aog.pantheonSub"></p>
           </div>
         </div>
         <div class="pantheon-layout">
-          <div id="aog-god-roster" class="god-roster" role="tablist" aria-label="10 Gods"></div>
+          <div id="aog-god-roster" class="god-roster" role="tablist" aria-label="11 Gods"></div>
           <article id="aog-god-detail" class="god-detail-card" aria-live="polite"></article>
         </div>
       </div>
@@ -102,12 +117,12 @@
       </div>
     </section>
 
-    <!-- 10 BIOMES & BOSSES -->
+    <!-- 11 BIOMES & BOSSES -->
     <section id="biomas" class="section section-border" aria-labelledby="biomes-heading">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow eyebrow-gold" data-i18n="aog.biomesEyebrow">10 BIOMAS · 27 RUTAS · 13 JEFES</span>
+            <span class="eyebrow eyebrow-gold" data-i18n="aog.biomesEyebrow">11 BIOMAS · 2 REINOS TIER 4 · 15 JEFES</span>
             <h2 id="biomes-heading" data-i18n="aog.biomesHeading">Reinos de la Fractura</h2>
           </div>
         </div>
@@ -141,6 +156,6 @@
   </div>
 
   <div id="site-footer-mount"></div>
-  <script type="module" src="../js/pages/aogLanding.js"></script>
+  <script type="module" src="../js/pages/aogLanding.js?v=20261228"></script>
 </body>
 </html>

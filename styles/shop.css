@@ -343,3 +343,52 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Season I: Eclipse del Olimpo Web Shop Enhancements */
+.shop-stat-chip.accent-rose strong {
+  color: #f472b6;
+}
+
+.tag-rose {
+  background: rgba(244, 114, 182, 0.14);
+  color: #f9a8d4;
+  border: 1px solid rgba(244, 114, 182, 0.38);
+}
+
+.shop-card.is-eclipse {
+  background: linear-gradient(180deg, rgba(44, 20, 68, 0.34) 0%, var(--bg-surface) 58%);
+  border-color: rgba(245, 196, 81, 0.24);
+}
+
+.shop-card.is-eclipse:hover {
+  border-color: rgba(245, 196, 81, 0.52);
+}
+
+.shop-card-visual {
+  position: relative;
+  height: 158px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--card-accent, #f2c14e) 28%, transparent), rgba(8, 10, 18, 0.88) 76%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.shop-card-visual.is-bp {
+  background: radial-gradient(circle at 50% 42%, rgba(255, 207, 84, 0.32), rgba(51, 21, 82, 0.72) 55%, rgba(12, 10, 22, 0.94) 88%);
+  border-color: rgba(245, 196, 81, 0.35);
+}
+
+.shop-card-visual img {
+  width: 146px;
+  height: 146px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+  transition: transform 220ms var(--ease-out);
+}
+
+.shop-card:hover .shop-card-visual img {
+  transform: scale(1.06) translateY(-3px);
+}
+

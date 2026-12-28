@@ -337,3 +337,133 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Season I: Eclipse del Olimpo Showcase & 3D Pantheon Portraits */
+.season-eclipse-section {
+  background: radial-gradient(ellipse 70% 50% at 80% 10%, rgba(168, 85, 247, 0.14), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 15% 85%, rgba(242, 193, 78, 0.08), transparent 65%),
+    var(--bg-void);
+}
+
+.skins-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.skin-showcase-card {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 160ms ease, transform 160ms var(--ease-out);
+}
+
+.skin-showcase-card.is-bp {
+  border-color: rgba(245, 196, 81, 0.38);
+}
+
+.skin-showcase-card:hover {
+  border-color: var(--skin-accent, var(--aog-gold));
+  transform: translateY(-3px);
+}
+
+.skin-showcase-stage {
+  position: relative;
+  height: 196px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, var(--skin-top, #2e1640) 0%, var(--skin-bot, #0e0a1a) 84%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 18px;
+}
+
+.skin-showcase-stage .tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+}
+
+.skin-showcase-stage img {
+  width: 162px;
+  height: 162px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.65));
+}
+
+.skin-showcase-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.skin-god-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.skin-showcase-body h3 {
+  font-size: 1.06rem;
+}
+
+.skin-showcase-body p {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.skin-showcase-meta {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.tag-rose {
+  background: rgba(244, 114, 182, 0.15);
+  color: #f9a8d4;
+  border: 1px solid rgba(244, 114, 182, 0.36);
+}
+
+.god-detail-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.god-detail-portrait {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  border-radius: 12px;
+  padding: 4px;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--god-accent, #f2c14e) 26%, transparent), rgba(8, 12, 18, 0.9) 80%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .skins-showcase-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .skins-showcase-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

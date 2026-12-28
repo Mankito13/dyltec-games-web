@@ -25,6 +25,11 @@ function isProductOwned(sku) {
   if (!currentAccount) return false;
   if (sku === 'aog_remove_ads_pass') return Boolean(currentAccount.removeAds);
   if (sku === 'aog_starter_bundle') return Boolean(currentAccount.starterBundle);
+  if (sku === 'aog_battlepass_t1') return Boolean(currentAccount.battlePassPremium);
+  if (sku.startsWith('aog_skin_')) {
+    const skinId = sku.replace('aog_skin_', '');
+    return Boolean(currentAccount.unlockedSkins?.[skinId]);
+  }
   if (sku.startsWith('aog_god_')) {
     const godId = sku.replace('aog_god_', '');
     return Boolean(currentAccount.unlockedGods?.[godId]);
@@ -96,11 +101,19 @@ function renderAuthCard() {
   }
 
   const unlockedCount = Object.values(currentAccount.unlockedGods || {}).filter(Boolean).length;
+  const skinsCount = Object.values(currentAccount.unlockedSkins || {}).filter(Boolean).length;
   if (statsEl) {
     statsEl.innerHTML = `
       <span class="shop-stat-chip accent-gold">${en ? 'Essence' : 'Esencia'}: <strong>◈ ${Number(currentAccount.essence || 0).toLocaleString()}</strong></span>
-      <span class="shop-stat-chip">${en ? 'Gods' : 'Dioses'}: <strong>${unlockedCount} / 10</strong></span>
+      <span class="shop-stat-chip accent-rose">${en ? 'Ambrosia' : 'Ambrosía'}: <strong>✦ ${Number(currentAccount.ambrosiaFragments || 0).toLocaleString()}</strong></span>
+      <span class="shop-stat-chip">${en ? 'Gods' : 'Dioses'}: <strong>${unlockedCount} / 11</strong></span>
+      <span class="shop-stat-chip">${en ? 'Skins T1' : 'Aspectos T1'}: <strong>${skinsCount} / 6</strong></span>
       <span class="shop-stat-chip accent-cyan">${en ? 'Inbox' : 'Buzón'}: <strong>${currentAccount.unclaimedInbox || 0}</strong></span>
+      ${
+        currentAccount.battlePassPremium
+          ? `<span class="shop-stat-chip" style="border-color:rgba(245,196,81,0.45)"><strong style="color:#f5c451">👑 ${en ? `Olympus Pass · Lv.${currentAccount.battlePassLevel || 1}` : `Pase Olimpo · Nv.${currentAccount.battlePassLevel || 1}`}</strong></span>`
+          : ''
+      }
       ${
         currentAccount.removeAds
           ? `<span class="shop-stat-chip" style="border-color:rgba(74,222,128,0.35)"><strong style="color:#4ade80">✓ ${en ? 'Remove-Ads Active' : 'Sin Anuncios Activo'}</strong></span>`
@@ -134,12 +147,19 @@ function renderCatalog() {
   grid.innerHTML = list
     .map((p) => {
       const owned = isProductOwned(p.sku);
+      const isEclipse = Boolean(p.isBattlePass || p.category === 'skins' || p.category === 'fragments');
+      const artHtml = p.art
+        ? `<div class="shop-card-visual${p.isBattlePass ? ' is-bp' : ''}"${p.accent ? ` style="--card-accent:${p.accent}"` : ''}>
+             <img src="../../assets/art/${p.art}" alt="${en ? p.nameEn : p.nameEs}" loading="lazy" />
+           </div>`
+        : '';
       return `
-      <article class="shop-card${owned ? ' is-owned' : ''}">
+      <article class="shop-card${owned ? ' is-owned' : ''}${isEclipse ? ' is-eclipse' : ''}">
         <div class="shop-card-top">
-          <span class="tag tag-gold">${en ? p.badgeEn : p.badgeEs}</span>
+          <span class="tag ${p.category === 'fragments' || p.category === 'skins' ? 'tag-rose' : 'tag-gold'}">${en ? p.badgeEn : p.badgeEs}</span>
           <span class="shop-sku">${p.sku}</span>
         </div>
+        ${artHtml}
         <h3>${en ? p.nameEn : p.nameEs}</h3>
         <p>${en ? p.descEn : p.descEs}</p>
         <div class="shop-card-foot">

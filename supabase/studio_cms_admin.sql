@@ -67,14 +67,17 @@ insert into public.studio_games (slug, title, tagline_es, tagline_en, status, pl
 values (
   'ascension-of-gods',
   'ASCENSION OF GODS',
-  'Action-RPG roguelike 3D de combate bullet hell con 10 Dioses míticos, 84 armas, mascotas y Torre Infinita.',
-  'Low-poly 3D bullet-hell action roguelike featuring 10 mythic Gods, 84 weapons, companions, and Infinite Tower.',
+  'Action-RPG roguelike 3D de combate bullet hell con 11 Dioses míticos, 88 armas, 5 mascotas, Temporada I: Eclipse del Olimpo y Torre Infinita.',
+  'Low-poly 3D bullet-hell action roguelike featuring 11 mythic Gods, 88 weapons, 5 pets, Season I: Eclipse of Olympus, and Infinite Tower.',
   'beta',
   array['Android', 'Web', 'Steam (Soon)', 'Epic (Soon)'],
   true,
   1
 )
-on conflict (slug) do nothing;
+on conflict (slug) do update
+set tagline_es = excluded.tagline_es,
+    tagline_en = excluded.tagline_en,
+    updated_at = now();
 
 -- 3) Studio News, Devlogs & Patch Notes (bilingual ES/EN — live on Home & Game Pages!)
 create table if not exists public.studio_posts (
@@ -129,6 +132,106 @@ create policy "Admins view & update deletion requests" on public.account_deletio
   for all using (public.is_dyltec_admin()) with check (public.is_dyltec_admin());
 
 -- ============================================================================
+-- 5) SEASON I ("ECLIPSE DEL OLIMPO") — SKINS, AMBROSIA & BATTLE PASS SCHEMA
+-- Idempotent sync with ASCENSION-OF-GODS/supabase/schema.sql so Supabase tracks
+-- every player's owned skins in `public.player_skins` & indexed `player_saves` columns.
+-- ============================================================================
+alter table public.player_saves
+  add column if not exists ambrosia_fragments integer not null default 0,
+  add column if not exists battle_pass_premium boolean not null default false,
+  add column if not exists battle_pass_level integer not null default 1,
+  add column if not exists unlocked_skins text[] not null default array[]::text[];
+
+create index if not exists idx_player_saves_bp_premium
+  on public.player_saves (battle_pass_premium) where battle_pass_premium = true;
+
+create table if not exists public.player_skins (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  skin_id text not null,
+  god_id text not null default '',
+  source text not null default 'cloud_save',
+  unlocked_at timestamptz not null default now(),
+  primary key (user_id, skin_id)
+);
+
+create index if not exists idx_player_skins_skin_id on public.player_skins (skin_id);
+create index if not exists idx_player_skins_user_id on public.player_skins (user_id);
+
+alter table public.player_skins enable row level security;
+
+drop policy if exists "Users view own skins" on public.player_skins;
+create policy "Users view own skins" on public.player_skins
+  for select using (auth.uid() = user_id or public.is_dyltec_admin());
+
+drop policy if exists "Users insert own skins" on public.player_skins;
+create policy "Users insert own skins" on public.player_skins
+  for insert with check (auth.uid() = user_id or public.is_dyltec_admin());
+
+grant select, insert on public.player_skins to authenticated;
+grant all on public.player_skins to service_role;
+
+create or replace function public.sync_player_saves_season_columns()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_skins text[];
+begin
+  new.ambrosia_fragments := greatest(0, coalesce((new.save_data->>'ambrosiaFragments')::integer, 0));
+  new.battle_pass_premium := coalesce((new.save_data->'battlePass'->>'premium')::boolean, false);
+  new.battle_pass_level := greatest(1, least(30, coalesce((new.save_data->'battlePass'->>'level')::integer, 1)));
+
+  select coalesce(array_agg(k order by k), array[]::text[])
+  into v_skins
+  from jsonb_each(coalesce(new.save_data->'unlockedSkins', '{}'::jsonb)) as e(k, v)
+  where v = 'true'::jsonb;
+
+  new.unlocked_skins := coalesce(v_skins, array[]::text[]);
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_player_saves_season_columns on public.player_saves;
+create trigger trg_player_saves_season_columns
+  before insert or update of save_data on public.player_saves
+  for each row execute function public.sync_player_saves_season_columns();
+
+create or replace function public.sync_player_skins_from_save()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_skin text;
+  v_god text;
+  v_src text;
+begin
+  foreach v_skin in array coalesce(new.unlocked_skins, array[]::text[]) loop
+    v_god := split_part(v_skin, '_', 1);
+    v_src := case
+      when v_skin in ('aurelius_eclipse_solar', 'aurelius_eclipse_astral') then 'battle_pass'
+      else 'store'
+    end;
+    insert into public.player_skins (user_id, skin_id, god_id, source)
+    values (new.user_id, v_skin, v_god, v_src)
+    on conflict (user_id, skin_id) do nothing;
+  end loop;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_sync_player_skins_from_save on public.player_saves;
+create trigger trg_sync_player_skins_from_save
+  after insert or update of unlocked_skins on public.player_saves
+  for each row execute function public.sync_player_skins_from_save();
+
+-- Backfill existing saves so player_skins and summary columns populate immediately
+update public.player_saves set save_data = save_data where save_data is not null;
+
+-- ============================================================================
 -- SECURE PUBLIC & ADMIN RPC FUNCTIONS
 -- ============================================================================
 
@@ -181,7 +284,7 @@ $$;
 
 grant execute on function public.public_verify_player_code(text) to anon, authenticated;
 
--- Admin Dashboard Overview Metrics
+-- Admin Dashboard Overview Metrics (includes Season I Battle Pass & Skins counts!)
 create or replace function public.admin_get_dashboard_stats()
 returns jsonb
 language plpgsql
@@ -196,6 +299,8 @@ declare
   v_posts integer;
   v_pending_deletions integer;
   v_active_promos integer;
+  v_bp_premium_players integer;
+  v_total_skins integer;
 begin
   if not public.is_dyltec_admin() then
     raise exception 'Forbidden: Admin access required';
@@ -208,6 +313,9 @@ begin
   select count(*) into v_posts from public.studio_posts where published = true;
   select count(*) into v_pending_deletions from public.account_deletion_requests where status = 'pending';
   select count(*) into v_active_promos from public.promo_codes where active = true;
+  select count(*) into v_bp_premium_players from public.player_saves
+    where battle_pass_premium = true or coalesce((save_data->'battlePass'->>'premium')::boolean, false) = true;
+  select count(*) into v_total_skins from public.player_skins;
 
   return jsonb_build_object(
     'total_players', v_players,
@@ -216,14 +324,16 @@ begin
     'unclaimed_gifts', v_unclaimed_gifts,
     'published_posts', v_posts,
     'pending_deletions', v_pending_deletions,
-    'active_promos', v_active_promos
+    'active_promos', v_active_promos,
+    'bp_premium_players', v_bp_premium_players,
+    'total_skins_unlocked', v_total_skins
   );
 end;
 $$;
 
 grant execute on function public.admin_get_dashboard_stats() to authenticated;
 
--- Admin Player Search (by AOG-XXXX-XXXX, email, or recent saves)
+-- Admin Player Search (by AOG-XXXX-XXXX, email, skin_id, or recent saves — returns full Season I cosmetics!)
 create or replace function public.admin_search_players(p_query text default '')
 returns jsonb
 language plpgsql
@@ -246,6 +356,22 @@ begin
       'display_name', coalesce(p.display_name, s.save_data->'meta'->>'accountEmail', 'Invitado'),
       'auth_mode', coalesce(s.save_data->'meta'->>'authMode', 'guest'),
       'essence', coalesce((s.save_data->>'essence')::integer, 0),
+      'ambrosia_fragments', coalesce(s.ambrosia_fragments, (s.save_data->>'ambrosiaFragments')::integer, 0),
+      'battle_pass_premium', coalesce(s.battle_pass_premium, (s.save_data->'battlePass'->>'premium')::boolean, false),
+      'battle_pass_level', coalesce(s.battle_pass_level, (s.save_data->'battlePass'->>'level')::integer, 1),
+      'unlocked_skins', coalesce(
+        (select jsonb_agg(ps.skin_id order by ps.skin_id) from public.player_skins ps where ps.user_id = s.user_id),
+        (select coalesce(jsonb_agg(k order by k), '[]'::jsonb)
+         from jsonb_each(coalesce(s.save_data->'unlockedSkins', '{}'::jsonb)) as e(k, v)
+         where v = 'true'::jsonb),
+        '[]'::jsonb
+      ),
+      'unlocked_emblems', coalesce(
+        (select coalesce(jsonb_agg(k order by k), '[]'::jsonb)
+         from jsonb_each(coalesce(s.save_data->'unlockedEmblems', '{}'::jsonb)) as e(k, v)
+         where v = 'true'::jsonb),
+        '[]'::jsonb
+      ),
       'runs_played', coalesce((s.save_data->'stats'->>'runsPlayed')::integer, 0),
       'victories', coalesce((s.save_data->'stats'->>'victories')::integer, 0),
       'remove_ads', coalesce((s.entitlements->>'removeAds')::boolean, false),
@@ -259,6 +385,10 @@ begin
        or upper(coalesce(p.player_code, s.save_data->'meta'->>'playerId', '')) like '%' || v_q || '%'
        or upper(coalesce(p.display_name, '')) like '%' || v_q || '%'
        or upper(coalesce(s.save_data->'meta'->>'accountEmail', '')) like '%' || v_q || '%'
+       or exists (
+         select 1 from public.player_skins ps
+         where ps.user_id = s.user_id and upper(ps.skin_id) like '%' || v_q || '%'
+       )
     order by s.updated_at desc
     limit 40
   ) sub;

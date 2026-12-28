@@ -39,6 +39,11 @@ function loadDemoDb() {
         display_name: 'Mankito13 (Demo)',
         auth_mode: 'email',
         essence: 2450,
+        ambrosia_fragments: 280,
+        battle_pass_premium: true,
+        battle_pass_level: 14,
+        unlocked_skins: ['aurelius_eclipse_solar', 'seleneira_eclipse', 'petalia_eclipse'],
+        unlocked_emblems: ['eclipse_t1'],
         runs_played: 18,
         victories: 6,
         remove_ads: true,
@@ -52,6 +57,11 @@ function loadDemoDb() {
         display_name: 'Invitado Android',
         auth_mode: 'guest',
         essence: 540,
+        ambrosia_fragments: 15,
+        battle_pass_premium: false,
+        battle_pass_level: 4,
+        unlocked_skins: [],
+        unlocked_emblems: [],
         runs_played: 5,
         victories: 1,
         remove_ads: false,
@@ -63,6 +73,7 @@ function loadDemoDb() {
     inboxLog: [],
     promos: [
       { code: 'PANTEON2026', title: 'Regalo de Fundador del Panteón', reward_payload: { essence: 500 }, max_uses: 1000, used_count: 14, active: true },
+      { code: 'ECLIPSE2026', title: 'Lanzamiento Temporada I: Eclipse', reward_payload: { ambrosiaFragments: 30, essence: 500 }, max_uses: 500, used_count: 4, active: true },
       { code: 'AURELIUS', title: 'Bendición del Heraldo del Alba', reward_payload: { essence: 350 }, max_uses: null, used_count: 8, active: true },
       { code: 'BIENVENIDO', title: 'Cofre de Bienvenida', reward_payload: { essence: 250 }, max_uses: null, used_count: 23, active: true },
     ],
@@ -176,7 +187,12 @@ function loadDemoPlayerAccounts() {
       playerCode: 'AOG-7F4K-92Q1',
       displayName: 'Mankito13 (Demo)',
       essence: 2450,
-      unlockedGods: { aurelius: true, kronar: true, seleneira: true, alchemion: true },
+      ambrosiaFragments: 280,
+      battlePassPremium: true,
+      battlePassLevel: 14,
+      unlockedGods: { aurelius: true, kronar: true, seleneira: true, alchemion: true, petalia: true },
+      unlockedSkins: { aurelius_eclipse_solar: true, seleneira_eclipse: true },
+      unlockedEmblems: { eclipse_t1: true },
       removeAds: true,
       starterBundle: false,
       unclaimedInbox: 1,
@@ -234,7 +250,12 @@ export async function fetchPlayerAccountData(sessionInput = null) {
       playerCode: acc.playerCode,
       displayName: acc.displayName,
       essence: acc.essence ?? 2450,
+      ambrosiaFragments: acc.ambrosiaFragments ?? 280,
+      battlePassPremium: Boolean(acc.battlePassPremium),
+      battlePassLevel: acc.battlePassLevel ?? 1,
       unlockedGods: acc.unlockedGods || { aurelius: true },
+      unlockedSkins: acc.unlockedSkins || {},
+      unlockedEmblems: acc.unlockedEmblems || {},
       removeAds: Boolean(acc.removeAds),
       starterBundle: Boolean(acc.starterBundle),
       unclaimedInbox: acc.unclaimedInbox ?? 0,
@@ -254,10 +275,13 @@ export async function fetchPlayerAccountData(sessionInput = null) {
       fetch(`${baseUrl()}/rest/v1/player_inbox?user_id=eq.${uid}&claimed=eq.false&select=id`, {
         headers: authHeaders(token),
       }),
+      fetch(`${baseUrl()}/rest/v1/player_skins?user_id=eq.${uid}&select=skin_id`, {
+        headers: authHeaders(token),
+      }).catch(() => ({ ok: false })),
     ]);
 
   try {
-    let [profRes, saveRes, inboxRes] = await queryAll(session.accessToken);
+    let [profRes, saveRes, inboxRes, skinsRes] = await queryAll(session.accessToken);
     if (profRes.status === 401 || saveRes.status === 401) {
       const refreshed = await refreshPlayerSession(session);
       if (!refreshed) {
@@ -265,17 +289,27 @@ export async function fetchPlayerAccountData(sessionInput = null) {
         return { ok: false, expired: true };
       }
       session = refreshed;
-      [profRes, saveRes, inboxRes] = await queryAll(session.accessToken);
+      [profRes, saveRes, inboxRes, skinsRes] = await queryAll(session.accessToken);
     }
 
     const profiles = profRes.ok ? await profRes.json() : [];
     const saves = saveRes.ok ? await saveRes.json() : [];
     const inbox = inboxRes.ok ? await inboxRes.json() : [];
+    const skinRows = skinsRes && skinsRes.ok ? await skinsRes.json() : [];
 
     const prof = profiles?.[0] || null;
     const saveRow = saves?.[0] || null;
     const saveData = saveRow?.save_data || null;
     const entitlements = saveRow?.entitlements || saveData?.entitlements || {};
+
+    // Combine owned skins from save_data.unlockedSkins, entitlements.unlockedSkins & relational player_skins
+    const unlockedSkins = { ...(saveData?.unlockedSkins || {}) };
+    if (Array.isArray(entitlements?.unlockedSkins)) {
+      for (const sid of entitlements.unlockedSkins) if (sid) unlockedSkins[sid] = true;
+    }
+    if (Array.isArray(skinRows)) {
+      for (const r of skinRows) if (r?.skin_id) unlockedSkins[r.skin_id] = true;
+    }
 
     return {
       ok: true,
@@ -285,9 +319,14 @@ export async function fetchPlayerAccountData(sessionInput = null) {
       playerCode: prof?.player_code || saveData?.meta?.playerId || null,
       displayName: prof?.display_name || session.email.split('@')[0],
       essence: Number(saveData?.essence || 0),
+      ambrosiaFragments: Number(saveData?.ambrosiaFragments ?? entitlements?.ambrosiaFragments ?? 0),
+      battlePassPremium: Boolean(saveData?.battlePass?.premium || entitlements?.battlePassPremium),
+      battlePassLevel: Number(saveData?.battlePass?.level ?? entitlements?.battlePassLevel ?? 1),
       unlockedGods: saveData?.unlockedGods || { aurelius: true },
+      unlockedSkins,
+      unlockedEmblems: saveData?.unlockedEmblems || {},
       removeAds: Boolean(entitlements?.removeAds),
-      starterBundle: Boolean(entitlements?.starterBundle),
+      starterBundle: Boolean(entitlements?.starterPackClaimed || entitlements?.starterBundle),
       unclaimedInbox: Array.isArray(inbox) ? inbox.length : 0,
       hasCloudSave: Boolean(saveRow),
       saveRevision: saveRow?.save_revision || 0,
@@ -580,6 +619,8 @@ export async function adminFetchStats(session) {
       published_posts: db.posts.filter((p) => p.published).length,
       pending_deletions: db.deletionRequests.filter((d) => d.status === 'pending').length,
       active_promos: db.promos.filter((p) => p.active).length,
+      bp_premium_players: db.players.filter((p) => p.battle_pass_premium).length,
+      total_skins_unlocked: db.players.reduce((a, p) => a + (Array.isArray(p.unlocked_skins) ? p.unlocked_skins.length : 0), 0),
     };
   }
   const res = await fetch(`${baseUrl()}/rest/v1/rpc/admin_get_dashboard_stats`, {
@@ -693,7 +734,11 @@ export async function adminSearchPlayers(session, query = '') {
   if (session.mode === 'demo') {
     const q = query.trim().toUpperCase();
     return loadDemoDb().players.filter(
-      (p) => !q || p.player_code.toUpperCase().includes(q) || p.display_name.toUpperCase().includes(q)
+      (p) =>
+        !q ||
+        p.player_code.toUpperCase().includes(q) ||
+        p.display_name.toUpperCase().includes(q) ||
+        (Array.isArray(p.unlocked_skins) && p.unlocked_skins.some((s) => s.toUpperCase().includes(q)))
     );
   }
   const res = await fetch(`${baseUrl()}/rest/v1/rpc/admin_search_players`, {
